@@ -3,14 +3,19 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import ProgressRing from '../components/ProgressRing';
 import ActivityItem from '../components/ActivityItem';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import DeleteConfirmModal from '../components/DeleteConfirmModal';
+import { useToast } from '../context/ToastContext';
+import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
 
 export default function Today() {
-    const { user, signOut } = useAuth();
+    const { user, signOut, deleteAccount } = useAuth();
+    const { showToast } = useToast();
     const [activities, setActivities] = useState([]);
     const [completedIds, setCompletedIds] = useState(new Set());
     const [dailyPoints, setDailyPoints] = useState(0);
     const [firstName, setFirstName] = useState('');
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState(false);
 
     // Date State
     const [viewDate, setViewDate] = useState(new Date());
@@ -97,6 +102,19 @@ export default function Today() {
         }
     };
 
+    const handleDeleteAccount = async () => {
+        setDeleteLoading(true);
+        try {
+            await deleteAccount();
+            showToast('Account deleted', 'success');
+        } catch (error) {
+            console.error(error);
+            showToast('Failed to delete account', 'error');
+            setDeleteLoading(false);
+            setIsDeleteModalOpen(false);
+        }
+    };
+
     return (
         <div className="page-container">
             <header className="mb-4 flex-between">
@@ -147,6 +165,22 @@ export default function Today() {
                     </p>
                 )}
             </div>
+
+            <div style={{ marginTop: '60px', textAlign: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
+                <button
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    style={{ color: 'var(--danger-color)', fontSize: '0.85rem', opacity: 0.7 }}
+                >
+                    Delete Account
+                </button>
+            </div>
+
+            <DeleteConfirmModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteAccount}
+                loading={deleteLoading}
+            />
         </div>
     );
 }

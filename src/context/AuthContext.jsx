@@ -39,12 +39,18 @@ export const AuthProvider = ({ children }) => {
         return supabase.auth.signInWithPassword({ email, password });
     };
 
-    const signOut = () => {
-        return supabase.auth.signOut();
+    const signOut = async () => {
+        await supabase.auth.signOut();
+    };
+
+    const deleteAccount = async () => {
+        const { error } = await supabase.rpc('delete_own_account');
+        if (error) throw error;
+        await signOut();
     };
 
     return (
-        <AuthContext.Provider value={{ user, signUp, signIn, signOut, loading }}>
+        <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, deleteAccount }}>
             {!loading && children}
         </AuthContext.Provider>
     );
