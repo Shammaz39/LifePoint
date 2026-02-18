@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import Today from './pages/Today';
 import Habits from './pages/Habits';
 import Insights from './pages/Insights';
+import Settings from './pages/Settings';
 import './index.css';
 
 function AppRoutes() {
@@ -21,6 +22,7 @@ function AppRoutes() {
         <Route index element={<Today />} />
         <Route path="habits" element={<Habits />} />
         <Route path="insights" element={<Insights />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>
   );

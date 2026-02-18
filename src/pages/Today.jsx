@@ -3,19 +3,16 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import ProgressRing from '../components/ProgressRing';
 import ActivityItem from '../components/ActivityItem';
-import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import { useToast } from '../context/ToastContext';
-import { ChevronLeft, ChevronRight, Settings } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Today() {
-    const { user, signOut, deleteAccount } = useAuth();
+    const { user } = useAuth();
     const { showToast } = useToast();
     const [activities, setActivities] = useState([]);
     const [completedIds, setCompletedIds] = useState(new Set());
     const [dailyPoints, setDailyPoints] = useState(0);
     const [firstName, setFirstName] = useState('');
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deleteLoading, setDeleteLoading] = useState(false);
 
     // Date State
     const [viewDate, setViewDate] = useState(new Date());
@@ -38,17 +35,19 @@ export default function Today() {
     };
 
     const formatDate = (date) => {
-        if (isToday(date)) return 'Today';
+        const dateString = date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+
+        if (isToday(date)) return `Today · ${dateString}`;
 
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
         if (date.getDate() === yesterday.getDate() &&
             date.getMonth() === yesterday.getMonth() &&
             date.getFullYear() === yesterday.getFullYear()) {
-            return 'Yesterday';
+            return `Yesterday · ${dateString}`;
         }
 
-        return date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+        return dateString;
     };
 
     const changeDate = (days) => {
@@ -102,19 +101,6 @@ export default function Today() {
         }
     };
 
-    const handleDeleteAccount = async () => {
-        setDeleteLoading(true);
-        try {
-            await deleteAccount();
-            showToast('Account deleted', 'success');
-        } catch (error) {
-            console.error(error);
-            showToast('Failed to delete account', 'error');
-            setDeleteLoading(false);
-            setIsDeleteModalOpen(false);
-        }
-    };
-
     return (
         <div className="page-container">
             <header className="mb-4 flex-between">
@@ -123,12 +109,6 @@ export default function Today() {
                         {isToday(viewDate) ? `Good to see you, ${firstName}.` : `Viewing History`}
                     </h1>
                 </div>
-                <button
-                    onClick={() => signOut()}
-                    style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', opacity: 0.8 }}
-                >
-                    Log Out
-                </button>
             </header>
 
             {/* Date Navigation */}
@@ -166,21 +146,6 @@ export default function Today() {
                 )}
             </div>
 
-            <div style={{ marginTop: '60px', textAlign: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
-                <button
-                    onClick={() => setIsDeleteModalOpen(true)}
-                    style={{ color: 'var(--danger-color)', fontSize: '0.85rem', opacity: 0.7 }}
-                >
-                    Delete Account
-                </button>
-            </div>
-
-            <DeleteConfirmModal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                onConfirm={handleDeleteAccount}
-                loading={deleteLoading}
-            />
         </div>
     );
 }

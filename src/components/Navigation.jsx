@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Home, List, BarChart2 } from 'lucide-react';
+import { Home, List, BarChart2, Settings } from 'lucide-react';
 
 export default function Navigation() {
     return (
@@ -27,6 +27,14 @@ export default function Navigation() {
             >
                 <BarChart2 />
                 <span>Insights</span>
+            </NavLink>
+
+            <NavLink
+                to="/settings"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+                <Settings />
+                <span>Settings</span>
             </NavLink>
         </nav>
     );
